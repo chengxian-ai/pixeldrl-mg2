@@ -1,0 +1,66 @@
+# Default configuration for PixelDRL-MG
+# Mirrors the paper's hyperparameters where stated, with sensible defaults elsewhere.
+
+experiment:
+  name: pixeldrl_mg_default
+  seed: 42
+  output_dir: ./runs
+  log_every: 20
+  eval_every: 1          # epochs
+  save_every: 10         # epochs
+
+data:
+  dataset: medical       # 'medical' | 'synthetic'
+  root: null             # set via CLI
+  image_size: 256
+  in_channels: 1         # 1 for MRI/CT, 3 for RGB
+  num_workers: 4
+  batch_size: 2          # paper uses 2 due to GPU memory
+  pin_memory: true
+  persistent_workers: true
+  train_split: 0.7
+  val_split: 0.1
+  augment: true
+
+model:
+  feature_channels_div: 2   # half-channel VGG16 as in paper
+  vgg_layers: 23            # first 23 layers (conv1-1 to conv4-3)
+  sam_enabled: true
+  dc_dilation: 2
+  policy_actions: 2         # {set-zero, do-nothing} as in paper
+
+rl:
+  episode_length: 10        # t_max in paper
+  gamma: 0.95               # discount factor (paper)
+  reward:
+    type: composite         # 'paper_l2' | 'composite'
+    l2_weight: 1.0
+    dice_weight: 0.5
+    boundary_weight: 0.5
+    step_cost: 0.001
+  advantage:
+    type: gae               # 'one_step' (paper) | 'gae'
+    gae_lambda: 0.95
+  entropy_coef: 0.01
+  value_coef: 0.5
+  update_mode: a3c          # 'a3c' (paper) | 'ppo'
+  ppo:
+    clip_eps: 0.2
+    epochs: 2
+  reward_normalize: true
+
+optim:
+  optimizer: adam
+  lr: 1.0e-3
+  weight_decay: 0.0
+  lr_decay_factor: 0.9      # every 25 epochs
+  lr_decay_every: 25
+  grad_clip: 1.0
+
+train:
+  max_epochs: 200
+  amp: true                 # mixed precision
+  channels_last: false      # 4D inputs: try true on Ampere+ for speedup
+  compile: false            # torch.compile
+  accumulation_steps: 1
+  early_stop_patience: 30

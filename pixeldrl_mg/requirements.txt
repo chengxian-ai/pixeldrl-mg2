@@ -1,0 +1,14 @@
+# Core
+torch>=2.0
+numpy>=1.21
+pyyaml>=5.4
+
+# Image I/O
+pillow>=9.0
+scipy>=1.7        # for HD95 (distance_transform_edt)
+
+# Optional - real medical imagery
+# nibabel>=3.2    # for NIfTI volumes
+
+# Dev
+pytest>=7.0

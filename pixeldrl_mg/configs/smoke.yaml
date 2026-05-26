@@ -1,0 +1,66 @@
+# Tiny config used by the smoke test — runs end-to-end in <1 min on CPU.
+experiment:
+  name: smoke
+  seed: 0
+  output_dir: ./runs/smoke
+  log_every: 2
+  eval_every: 1
+  save_every: 100
+
+data:
+  dataset: synthetic
+  root: null
+  image_size: 64
+  in_channels: 1
+  num_workers: 0
+  batch_size: 2
+  pin_memory: false
+  persistent_workers: false
+  train_split: 0.7
+  val_split: 0.15
+  augment: false
+  synthetic:
+    n_samples: 16
+
+model:
+  feature_channels_div: 4   # very small
+  vgg_layers: 23
+  sam_enabled: true
+  dc_dilation: 2
+  policy_actions: 2
+
+rl:
+  episode_length: 3
+  gamma: 0.95
+  reward:
+    type: composite
+    l2_weight: 1.0
+    dice_weight: 0.5
+    boundary_weight: 0.5
+    step_cost: 0.001
+  advantage:
+    type: gae
+    gae_lambda: 0.95
+  entropy_coef: 0.01
+  value_coef: 0.5
+  update_mode: a3c
+  ppo:
+    clip_eps: 0.2
+    epochs: 2
+  reward_normalize: true
+
+optim:
+  optimizer: adam
+  lr: 1.0e-3
+  weight_decay: 0.0
+  lr_decay_factor: 0.9
+  lr_decay_every: 25
+  grad_clip: 1.0
+
+train:
+  max_epochs: 2
+  amp: false
+  channels_last: false
+  compile: false
+  accumulation_steps: 1
+  early_stop_patience: 1000
